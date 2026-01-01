@@ -34,6 +34,9 @@ SpecialCommand = namedtuple(
 
 COMMANDS = {}
 
+# Match every special command regardless of case.
+_IGNORE_COMMAND_CASE = False
+
 
 @export
 class ArgumentMissing(Exception):
@@ -128,6 +131,8 @@ def execute(cur: Any, sql: str) -> list[tuple[Any, ...]]:
     is not supported a KeyError will be raised.
     """
     command, verbosity, arg = parse_special_command(sql)
+    if _IGNORE_COMMAND_CASE:
+        command = command.lower()
 
     if (command not in COMMANDS) and (command.lower() not in COMMANDS):
         raise CommandNotFound

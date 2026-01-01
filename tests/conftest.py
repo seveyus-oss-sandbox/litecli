@@ -41,3 +41,10 @@ def temp_config(tmpdir_factory):
     # this function runs on start of test session.
     # use temporary directory for config home so user config will not be used
     os.environ["XDG_CONFIG_HOME"] = str(tmpdir_factory.mktemp("data"))
+
+
+@pytest.fixture
+def populated_executor(executor):
+    executor.conn.execute("create table tst_pages(a text)")
+    executor.conn.execute("insert into tst_pages values ('x')")
+    return executor

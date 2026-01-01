@@ -23,6 +23,9 @@ OperationalError = sqlite3.OperationalError
 
 _logger = logging.getLogger(__name__)
 
+# Strip comments from each statement before running it.
+_STRIP_STATEMENT_COMMENTS = False
+
 # FIELD_TYPES = decoders.copy()
 # FIELD_TYPES.update({
 #     FIELD_TYPE.NULL: type(None)
@@ -119,6 +122,8 @@ class SQLExecute(object):
         for sql in components:
             # Remove spaces, eol and semi-colons.
             sql = sql.rstrip(";")
+            if _STRIP_STATEMENT_COMMENTS:
+                sql = sqlparse.format(sql, strip_comments=True).strip()
 
             # \G is treated specially since we have to set the expanded output.
             if sql.endswith("\\G"):
@@ -188,6 +193,17 @@ class SQLExecute(object):
             for row in cur:
                 yield row
 
+    def views(self) -> Generator[tuple[str], None, None]:
+        """Yields view names"""
+        if not self.conn:
+            return
+        with closing(self.conn.cursor()) as cur:
+            query = "SELECT name FROM sqlite_master WHERE type = 'view' ORDER BY 1"
+            _logger.debug("Views Query. sql: %r", query)
+            cur.execute(query)
+            for row in cur:
+                yield row
+
     def table_columns(self) -> Generator[tuple[str, str], None, None]:
         """Yields column names"""
         if not self.conn:
@@ -220,3 +236,13 @@ class SQLExecute(object):
     def server_type(self) -> tuple[str, str]:
         self._server_type = ("sqlite3", "3")
         return self._server_type
+
+
+class ReadOnlySQLExecute(SQLExecute):
+    """An SQLExecute that refuses statements which change the database."""
+
+    def run(self, statement: str) -> Iterable[tuple]:
+        keyword = statement.lstrip().split(" ", 1)[0].lower()
+        if keyword in ("drop", "delete", "truncate", "alter", "insert", "update"):
+            raise OperationalError("Refusing to run %s in read-only mode." % keyword)
+        yield from super().run(statement)

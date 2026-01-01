@@ -51,6 +51,29 @@ def format_uptime(uptime_in_seconds: str) -> str:
     return uptime
 
 
+def format_size(size_in_bytes: int) -> str:
+    """Format a number of bytes into a human-readable string.
+
+    >>> print(format_size(1536))
+    1.5 KiB
+    """
+    size = float(size_in_bytes)
+    for unit in ("bytes", "KiB", "MiB", "GiB"):
+        if size < 1024 or unit == "GiB":
+            break
+        size /= 1024
+    if unit == "bytes":
+        return "{0} {1}".format(int(size), unit)
+    return "{0:.1f} {1}".format(size, unit)
+
+
+def format_database_size(path: str) -> str:
+    """Return the size of the database file at *path*, formatted for display."""
+    if not path or path == ":memory:" or not os.path.exists(path):
+        return "in memory"
+    return format_size(os.path.getsize(path))
+
+
 def check_if_sqlitedotcommand(command: object) -> bool:
     """Does a check if the command supplied is in the list of SQLite dot commands.
 

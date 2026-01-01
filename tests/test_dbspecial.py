@@ -101,3 +101,10 @@ def test_special_d_w_arg(executor):
     assert_result_equal(
         results, headers=["cid", "name", "type", "notnull", "dflt_value", "pk"], rows=[(0, "a", "TEXT", 0, None, 0)], status=""
     )
+
+
+@dbtest
+def test_special_pagecount(populated_executor):
+    results = run(populated_executor, ".pagecount")
+    assert results[0]["headers"] == ["page_size", "page_count"]
+    assert results[0]["rows"][0][1] >= 1
