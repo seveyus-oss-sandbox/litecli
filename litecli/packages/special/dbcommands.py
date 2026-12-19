@@ -65,6 +65,21 @@ def list_tables(
 
 
 @special_command(
+    ".pagecount",
+    ".pagecount",
+    "Show the page size and page count of the database.",
+    arg_type=PARSED_QUERY,
+    case_sensitive=True,
+)
+def page_count(cur: DBCursor, **_: Any) -> list[tuple]:
+    query = "SELECT * FROM pragma_page_size(), pragma_page_count()"
+    log.debug(query)
+    cur.execute(query)
+    headers = [x[0] for x in cur.description]
+    return [(None, cur.fetchall(), headers, "")]
+
+
+@special_command(
     ".views",
     "\\dv",
     "List views.",

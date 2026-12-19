@@ -117,3 +117,8 @@ def assert_result_equal(
     else:
         # Do an exact match on the fields.
         assert result == [fields]
+
+
+def result_rows(result):
+    """Return the rows of every statement in an sqlexecute.run() result."""
+    return [row for statement in result for row in (statement["rows"] or [])]

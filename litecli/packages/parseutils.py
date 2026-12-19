@@ -211,6 +211,13 @@ def query_starts_with(query: str, prefixes: Iterable[str]) -> bool:
     return bool(formatted_sql) and formatted_sql.split()[0] in prefixes
 
 
+def query_ends_with(query: str, suffixes: Iterable[str]) -> bool:
+    """Check if the query ends with any item from *suffixes*."""
+    suffixes = [suffix.lower() for suffix in suffixes]
+    formatted_sql = sqlparse.format(query.lower(), strip_comments=True).strip().rstrip(";")
+    return bool(formatted_sql) and formatted_sql.split()[-1] in suffixes
+
+
 def queries_start_with(queries: str, prefixes: Iterable[str]) -> bool:
     """Check if any queries start with any item from *prefixes*."""
     for query in sqlparse.split(queries):
