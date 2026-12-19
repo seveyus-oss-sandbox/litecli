@@ -61,3 +61,12 @@ Examples:
             return "%s: Not Found." % name
         self.config.write()
         return "%s: Deleted" % name
+
+    def rename(self, old_name: str, new_name: str) -> str:
+        section = cast(dict[str, str], self.config.get(self.section_name, {}))
+        if old_name not in section:
+            return "%s: Not Found." % old_name
+        self.config[self.section_name][new_name] = section[old_name]
+        del self.config[self.section_name][old_name]
+        self.config.write()
+        return "%s: Renamed to %s" % (old_name, new_name)
